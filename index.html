@@ -37,33 +37,26 @@ body{margin:0;color:var(--txt);font:16px/1.5 Figtree,system-ui,sans-serif;min-he
 .rama-i{top:-20px;left:-40px;width:min(46vw,380px)}
 .rama-d{top:-20px;right:-40px;width:min(46vw,380px);transform:scaleX(-1)}
 .colg{top:0;left:50%;width:min(100%,760px);transform:translateX(-50%)}
-.regalos-i{bottom:0;left:-20px;width:min(34vw,260px)}
-.regalos-d{bottom:0;right:-20px;width:min(34vw,260px);transform:scaleX(-1)}
-.diam-gr{position:fixed;bottom:120px;left:2vw;width:150px;filter:drop-shadow(0 0 24px #4fd2ff88)}
+.regalos-i{bottom:0;left:-24px;width:min(40vw,300px);height:auto}
+.regalos-d{bottom:0;right:-24px;width:min(40vw,300px);height:auto;transform:scaleX(-1)}
+.lado-i{position:fixed;top:30vh;left:max(1vw,calc(50vw - 640px));width:clamp(220px,22vw,340px);height:auto;filter:drop-shadow(0 0 30px #4fd2ff66)}
+.lado-d{position:fixed;top:26vh;right:max(1vw,calc(50vw - 640px));width:clamp(220px,22vw,320px);height:auto;transform:rotate(4deg);filter:drop-shadow(0 10px 20px #0009)}
 .pino-i{position:fixed;bottom:0;left:2vw;width:170px}.pino-d{position:fixed;bottom:0;right:2vw;width:200px}
-@media(max-width:1000px){.diam-gr,.pino-i,.pino-d{display:none}}
+@media(max-width:1060px){.lado-i,.lado-d,.pino-i,.pino-d{display:none}}
 
-.wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:150px 14px 230px}
-@media(max-width:520px){.wrap{padding-top:118px}}
+.wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:120px 14px 260px}
+@media(max-width:520px){.wrap{padding-top:96px}}
 
-.letrero{position:relative;margin:0 auto 16px;max-width:470px;padding:24px 22px 20px;border-radius:22px;text-align:center;
-  background:repeating-linear-gradient(176deg,#7a3f16 0 9px,#8a4a1c 9px 15px,#6b3511 15px 22px),#7a3f16;
-  border:5px solid #4a2209;box-shadow:inset 0 2px 0 #c07a3c,inset 0 -6px 0 #3a1a07,0 14px 30px -10px #000c,0 0 0 2px #e8a54a55}
-.letrero::before{content:"";position:absolute;left:-4px;right:-4px;top:-14px;height:26px;border-radius:16px 16px 40% 40%/16px 16px 100% 100%;
-  background:radial-gradient(circle at 10% 70%,#fff 0 12px,transparent 13px),radial-gradient(circle at 30% 60%,#fff 0 15px,transparent 16px),radial-gradient(circle at 55% 65%,#fff 0 13px,transparent 14px),radial-gradient(circle at 80% 60%,#fff 0 15px,transparent 16px),linear-gradient(#fff,#e9f4ff);filter:drop-shadow(0 2px 1px #0003)}
-.gorro{position:absolute;left:-38px;top:-48px;width:108px;transform:rotate(-18deg);z-index:2}
-.corona{position:absolute;left:50%;top:-40px;width:58px;margin-left:-29px;z-index:2;filter:drop-shadow(0 2px 3px #0008)}
-h1{margin:0;line-height:.92}
-.t1{display:block;font:400 clamp(44px,12vw,68px)/1 "Lilita One",sans-serif;letter-spacing:.5px;
-  background:linear-gradient(#fff6b8 8%,#ffd23f 45%,#f09a0e 75%,#ffd75a);-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:2px #5a2a06;filter:drop-shadow(0 4px 0 #3a1705)}
-.t2{display:block;font:400 clamp(38px,10vw,58px)/1.05 Lobster,cursive;color:#fff;margin-top:2px;
-  text-shadow:2px 2px 0 var(--rojo2),-2px -2px 0 var(--rojo2),2px -2px 0 var(--rojo2),-2px 2px 0 var(--rojo2),0 5px 0 #4a0710}
+.cartel{margin:0 auto 4px;max-width:470px;line-height:0}
+.cartel img{width:100%;height:auto;filter:drop-shadow(0 14px 22px #000a)}
 .sub{text-align:center;color:#fff;margin:6px auto 18px;max-width:36ch;font-weight:600;font-size:17px;text-shadow:0 2px 6px #000a}
 .sub b{color:var(--oro);font-weight:800}
 
-.panel{position:relative;background:var(--panel);border:2px solid var(--oro);border-radius:22px;padding:18px;
+.panel{margin-top:46px;position:relative;background:var(--panel);border:2px solid var(--oro);border-radius:22px;padding:18px;
   box-shadow:0 0 0 1px #5a3c00,0 0 26px #ffcf3f40,inset 0 0 30px #ffcf3f14}
+.panel::before{content:"";position:absolute;left:50%;top:-50px;width:min(330px,76%);aspect-ratio:499/152;transform:translateX(-50%);background:url(img/guirnalda.webp) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 4px 6px #0008)}
+.panel>:first-child{margin-top:34px}
+.panel>.adorno:first-child{margin-top:30px}
 label.et{display:block;font-weight:800;margin-bottom:8px;font-size:17px;color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 input[type=text]{flex:1 1 190px;font:700 21px Figtree,sans-serif;letter-spacing:1px;padding:11px 14px;border-radius:14px;border:2px solid #2f6a45;background:#021209;color:#fff;min-height:56px}
@@ -95,7 +88,7 @@ button:disabled{opacity:.6;cursor:wait}
 .pk input{position:absolute;opacity:0;pointer-events:none}
 .pk .caja{width:52px;height:52px;filter:drop-shadow(0 3px 4px #0008)}
 .pk .cant{font:400 32px/1 "Lilita One",sans-serif;color:#fff;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.pk .cant svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 0 6px #4fd2ffaa)}
+.pk .cant img{width:28px;height:28px;flex:none;object-fit:contain}
 .pk .est{font-size:14px;color:var(--suave);margin-top:4px;font-weight:600}
 .pk.on{border-color:#fff3b0;background:linear-gradient(90deg,#0d4a22,#06301a);box-shadow:0 0 0 2px var(--oro),0 0 26px #ffcf3f80}
 .pk.on .est{color:var(--oro)}
@@ -126,7 +119,7 @@ button:disabled{opacity:.6;cursor:wait}
 .confianza b{display:block;color:#fff;font-size:15px}
 @media(max-width:560px){.confianza{grid-template-columns:1fr}}
 .hide{display:none!important}
-@media(max-width:440px){.pk{grid-template-columns:auto minmax(0,1fr)}.tags{grid-column:1/-1;flex-direction:row}.tag{flex:1;min-width:0}.pk .caja{width:44px;height:44px}.tag{padding:4px 8px;gap:6px;font-size:12px}.tag b{font-size:18px}.gorro{width:84px;left:-24px;top:-40px}.pago{grid-template-columns:1fr}}
+@media(max-width:440px){.pk{grid-template-columns:auto minmax(0,1fr)}.tags{grid-column:1/-1;flex-direction:row}.tag{flex:1;min-width:0}.pk .caja{width:44px;height:44px}.tag{padding:4px 8px;gap:6px;font-size:12px}.tag b{font-size:18px}.pago{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -172,14 +165,12 @@ button:disabled{opacity:.6;cursor:wait}
   <use href="#copito" x="140" y="60" width="26" height="26" opacity=".85"/><use href="#copito" x="610" y="80" width="22" height="22" opacity=".8"/>
 </svg>
 
-<svg class="deco regalos-i" viewBox="0 0 260 220" aria-hidden="true"><g id="pilaG">
-  <ellipse cx="130" cy="214" rx="140" ry="16" fill="#fff"/>
-  <use href="#caja" x="0" y="70" width="150" height="150"/><use href="#caja" x="120" y="120" width="104" height="104"/><use href="#caja" x="40" y="10" width="96" height="96"/>
-</g></svg>
-<svg class="deco regalos-d" viewBox="0 0 260 220" aria-hidden="true"><use href="#pilaG"/></svg>
+<img class="deco regalos-i" src="img/regalos.webp" alt="" width="398" height="361">
+<img class="deco regalos-d" src="img/regalos.webp" alt="" width="398" height="361">
 </div>
 
-<svg class="deco diam-gr" viewBox="0 0 40 40" aria-hidden="true"><use href="#diamante"/></svg>
+<img class="deco lado-i" src="img/diamantes.webp" alt="" width="425" height="262">
+<img class="deco lado-d" src="img/ofertas.webp" alt="" width="377" height="226">
 <svg class="deco pino-d" viewBox="0 0 200 260" aria-hidden="true"><g id="pinoG">
   <rect x="90" y="220" width="20" height="40" fill="#4a2a12"/>
   <path d="M100 10 150 90h-22l40 60h-24l46 70H10l46-70H32l40-60H50z" fill="url(#gPino)"/>
@@ -189,11 +180,7 @@ button:disabled{opacity:.6;cursor:wait}
 <svg class="deco pino-i" viewBox="0 0 200 260" aria-hidden="true"><use href="#pinoG"/></svg>
 
 <main class="wrap">
-  <div class="letrero">
-    <svg class="gorro" viewBox="0 0 120 90" aria-hidden="true"><use href="#gorroS"/></svg>
-    <svg class="corona" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 34 8 10l12 12 10-18 10 18 12-12 4 24z" fill="url(#gOro)" stroke="#7a4a05" stroke-width="1.5"/><circle cx="30" cy="27" r="3.5" fill="#e01f2f"/><circle cx="17" cy="29" r="2.5" fill="#5fd0ff"/><circle cx="43" cy="29" r="2.5" fill="#5fd0ff"/></svg>
-    <h1><span class="t1">Diamantes</span><span class="t2">para Navidad</span></h1>
-  </div>
+  <h1 class="cartel"><img src="img/letrero.webp" width="504" height="369" alt="Diamantes para Navidad" fetchpriority="high"></h1>
   <p class="sub">Pon tu ID de Free Fire y mira tu precio, hasta <b>45% menos</b> que en la tienda del juego.</p>
 
   <section class="panel" id="vPedir">
@@ -268,7 +255,7 @@ button:disabled{opacity:.6;cursor:wait}
   const guardar = (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} };
   const leer = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const wa = (txt) => `https://wa.me/${FF.whatsapp}?text=${encodeURIComponent(txt)}`;
-  const DIA = '<svg aria-hidden="true"><use href="#diamante"/></svg>';
+  const DIA = '<img src="img/diamante.webp" alt="" width="26" height="26">';
 
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const n = $("nieve");
