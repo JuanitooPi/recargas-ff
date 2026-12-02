@@ -81,8 +81,8 @@ ol{padding-left:20px}li{margin:6px 0}
 <script>
 {
   const $ = (id) => document.getElementById(id);
-  const M = FF.paquetes.map((p) => p.base);
-  const total = Object.fromEntries(FF.paquetes.map((p) => [p.base, p.total]));
+  const M = FF.paquetes.filter((p) => p.base).map((p) => p.base);
+  const total = Object.fromEntries(FF.paquetes.filter((p) => p.base).map((p) => [p.base, p.total]));
   const KEY = "ff_panel_clave";
   let clave = null, timer = null, vistos = new Set(), primera = true;
   const ls = { get: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } },

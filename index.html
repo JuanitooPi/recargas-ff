@@ -101,7 +101,7 @@ button:disabled{opacity:.6;cursor:wait}
 .tag b{font:400 20px/1.15 "Lilita One",sans-serif}
 .tag.t1{background:linear-gradient(#ffe066,#f3a412);color:#3a1d00;box-shadow:inset 0 1px 0 #fff8}
 .tag.t2{background:linear-gradient(#ff3b4a,#b3121f);color:#fff;box-shadow:inset 0 1px 0 #fff5}
-.tag.x{background:#0008;color:#e2d6f5;border:1.5px solid #ffffff55}
+.tag.x{background:#0009;color:#9d8cbd;border:1.5px solid #ffffff2a;opacity:.55;filter:saturate(.3)}
 .tag.x b{text-decoration:line-through;text-decoration-thickness:2.5px;text-decoration-color:#ff3b4a}
 .tag.na{background:transparent;color:#8f7db0;border:1.5px dashed #ffffff30}
 .tag.mute{opacity:.5}
@@ -226,7 +226,7 @@ button:disabled{opacity:.6;cursor:wait}
     <div class="leyenda">
       <span><i style="background:var(--oro)"></i>Tarifa 1: oferta de tu cuenta</span>
       <span><i style="background:var(--rojo)"></i>Tarifa 2: precio normal</span>
-      <span><i style="border:1.5px solid #ffffff88"></i>Tachado: tu cuenta no la tiene</span>
+      <span><i style="border:1.5px solid #ffffff55;background:#0009"></i>Oscuro y tachado: tu cuenta no la tiene</span>
     </div>
     <div id="lista" role="group" aria-label="Paquetes de diamantes"></div>
     <div class="total"><span>Total de tu pedido</span><b id="total">S/ 0.00</b></div>
@@ -323,22 +323,23 @@ button:disabled{opacity:.6;cursor:wait}
     $("rNick").textContent = r.nickname || "Jugador";
     $("rId").textContent = r.player_id;
     const promo = r.promo || {};
-    const n = FF.paquetes.filter((p) => promo[p.base]).length;
+    const n = FF.paquetes.filter((p) => p.base && promo[p.base]).length;
     $("rRes").textContent = n
       ? `Tu cuenta tiene ${n} oferta${n > 1 ? "s" : ""} de Tarifa 1. Toca los paquetes que quieras.`
       : "Tu cuenta ya usó las ofertas de Tarifa 1, así que te toca Tarifa 2. Toca los paquetes que quieras.";
     $("lista").innerHTML = FF.paquetes.map((p, i) => {
-      const t1 = !!promo[p.base];
+      const t1 = !!(p.base && promo[p.base]);
       const precio = t1 ? p.promo : p.normal;
       const dispo = precio != null;
+      const sinOferta = p.base == null;
       const tags = t1
         ? tag("t1", "Tarifa 1", p.promo) + tag(p.normal == null ? "na" : "t2 mute", "Tarifa 2", p.normal)
-        : tag("x", "Tarifa 1", p.promo) + tag(p.normal == null ? "na" : "t2", "Tarifa 2", p.normal);
-      const est = t1 ? "Con tu oferta" : dispo ? "Precio normal" : "No disponible para tu cuenta";
+        : tag(sinOferta ? "na" : "x", "Tarifa 1", sinOferta ? null : p.promo) + tag(p.normal == null ? "na" : "t2", "Tarifa 2", p.normal);
+      const est = t1 ? "Con tu oferta" : sinOferta ? "Solo Tarifa 2" : dispo ? "Precio normal" : "No disponible para tu cuenta";
       return `<label class="pk${dispo ? "" : " off"}" data-i="${i}">
-        <input type="checkbox" ${dispo ? "" : "disabled"} aria-label="${p.total} diamantes, ${dispo ? FF.sol(precio) : "no disponible"}">
+        <input type="checkbox" ${dispo ? "" : "disabled"} aria-label="${FF.num(p.total)} diamantes, ${dispo ? FF.sol(precio) : "no disponible"}">
         <svg class="caja" aria-hidden="true"><use href="#caja"/></svg>
-        <span><span class="cant">${DIA}${p.total}</span><span class="est" data-est="${est}">${est}</span></span>
+        <span><span class="cant">${DIA}${FF.num(p.total)}</span><span class="est" data-est="${est}">${est}</span></span>
         <span class="tags">${tags}</span>
       </label>`;
     }).join("");
@@ -350,7 +351,7 @@ button:disabled{opacity:.6;cursor:wait}
     const promo = (actual && actual.promo) || {};
     return [...document.querySelectorAll("#lista .pk")].filter((el) => el.querySelector("input").checked).map((el) => {
       const p = FF.paquetes[+el.dataset.i];
-      const t1 = !!promo[p.base];
+      const t1 = !!(p.base && promo[p.base]);
       return { p, t1, precio: t1 ? p.promo : p.normal };
     });
   }
@@ -364,7 +365,7 @@ button:disabled{opacity:.6;cursor:wait}
     });
     const t = sel.reduce((a, x) => a + x.precio, 0);
     $("total").textContent = FF.sol(t);
-    const lineas = sel.map((x) => `• ${x.p.total} 💎 (${x.t1 ? "Tarifa 1" : "Tarifa 2"}) — ${FF.sol(x.precio)}`).join("\n");
+    const lineas = sel.map((x) => `• ${FF.num(x.p.total)} 💎 (${x.t1 ? "Tarifa 1" : "Tarifa 2"}) — ${FF.sol(x.precio)}`).join("\n");
     $("waPedir").href = wa(`Hola! Quiero recargar Free Fire.\nID: ${actual.player_id}${actual.nickname ? " (" + actual.nickname + ")" : ""}\n${lineas}\nTotal: ${FF.sol(t)}\nPago por Yape / PayPal.`);
     $("eSel").classList.add("hide");
   }
