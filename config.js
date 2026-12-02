@@ -1,6 +1,6 @@
 // ===== Ajustes de tu tienda: cambia aquí precios, número y nombre =====
 window.FF = {
-  tienda: "Recargas FF",
+  tienda: "Danny Ventas",
   whatsapp: "51925209764",      // con código de país (51 = Perú), sin + ni espacios
   yape: "925 209 764",
   paypal: "925 209 764",
