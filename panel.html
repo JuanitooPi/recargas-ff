@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de recargas</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0820;--card:#1a1035;--line:#33235f;--ink:#f4f0ff;--mute:#a99cd0;--acc:#ffd21f;--pur:#7b3cf0;--ok:#2fd47a;--bad:#ff5a6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 38px/1 Teko,sans-serif;margin:0}
+h2{font:600 28px/1 Teko,sans-serif;margin:28px 0 8px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.mute{color:var(--mute);font-size:14px}
+input[type=password],input[type=text]{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#0b0618;color:var(--ink);min-height:44px}
+button,.btn{font:700 15px Inter,sans-serif;border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--acc);color:#1a1035;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.no{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.id{font:600 30px/1 Teko,sans-serif;letter-spacing:1px}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.chip{border:2px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;user-select:none;font-weight:700;min-height:44px}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip.on{background:var(--acc);color:#1a1035;border-color:var(--acc)}
+@media(max-width:560px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.done{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.done:first-child{border-top:0}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--pur);margin-left:6px}
+.pill.y{background:var(--acc);color:#1a1035}.pill.r{background:var(--bad)}
+.bm{display:inline-block;background:var(--ok);color:#06301a;font-weight:800;padding:10px 16px;border-radius:10px;text-decoration:none;cursor:grab}
+ol{padding-left:20px}li{margin:6px 0}
+.hide{display:none}
+.err{color:var(--bad);font-weight:600}
+#live{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><h1>Panel de recargas</h1><span class="mute" id="estado"></span></div>
+
+  <section class="card hide" id="vCrear">
+    <h2 style="margin-top:0">Crea tu clave del panel</h2>
+    <p class="mute">Solo tú la usarás para entrar aquí. Mínimo 6 caracteres.</p>
+    <form class="row" id="fCrear"><input type="password" id="c1" placeholder="Nueva clave" autocomplete="new-password"><button>Guardar clave</button></form>
+    <p class="err" id="eCrear"></p>
+  </section>
+
+  <section class="card hide" id="vEntrar">
+    <form class="row" id="fEntrar"><input type="password" id="c2" placeholder="Tu clave" autocomplete="current-password"><button>Entrar</button></form>
+    <p class="err" id="eEntrar"></p>
+  </section>
+
+  <div class="hide" id="vPanel">
+    <h2>Pendientes <span id="nPend" class="mute"></span></h2>
+    <div id="pend"></div>
+
+    <h2>Verificador automático</h2>
+    <div class="card">
+      <p style="margin-top:0">Revisa los IDs pendientes solo, usando tu propio navegador en PagoStore, y le manda el precio al cliente.</p>
+      <ol>
+        <li>Arrastra este botón a tu barra de marcadores: <a class="bm" id="bm" href="#">⚡ Verificar FF</a></li>
+        <li>Abre <a href="https://pagostore.garena.com/" target="_blank" rel="noopener" style="color:var(--acc)">pagostore.garena.com</a> en otra pestaña.</li>
+        <li>Toca el marcador <b>⚡ Verificar FF</b>. Mientras esa pestaña siga abierta, revisa los pendientes cada 15 segundos.</li>
+      </ol>
+      <p class="mute">El marcador lleva tu clave adentro: no lo compartas. Si cambias la clave, vuelve a arrastrarlo. Si algo falla, también puedes marcar los montos a mano aquí arriba.</p>
+    </div>
+
+    <h2>Últimas 24 horas</h2>
+    <div class="card" id="hechos"></div>
+    <p style="margin-top:20px"><button class="sec" id="salir">Cerrar sesión</button></p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const M = FF.paquetes.map((p) => p.base);
+  const total = Object.fromEntries(FF.paquetes.map((p) => [p.base, p.total]));
+  const KEY = "ff_panel_clave";
+  let clave = null, timer = null, vistos = new Set(), primera = true;
+  const ls = { get: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+               set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} } };
+  const hace = (t) => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`; };
+
+  function beep() {
+    try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); o.stop(a.currentTime + .25); } catch (e) {}
+  }
+
+  async function iniciar() {
+    clave = ls.get();
+    if (clave) { const r = await FF.rpc("panel_listar", { p_clave: clave }).catch(() => null); if (r && r.ok) return abrir(r); ls.set(null); }
+    const hay = await FF.rpc("panel_hay_clave").catch(() => true);
+    $(hay ? "vEntrar" : "vCrear").classList.remove("hide");
+  }
+
+  $("fCrear").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const c = $("c1").value;
+    const r = await FF.rpc("panel_crear_clave", { p_clave: c }).catch(() => ({ ok: false, error: "red" }));
+    if (!r.ok) { $("eCrear").textContent = r.error === "clave_corta" ? "Usa al menos 6 caracteres." : r.error === "ya_existe" ? "Ya hay una clave creada: entra con ella." : "No hay conexión."; return; }
+    clave = c; ls.set(c); $("vCrear").classList.add("hide"); cargar();
+  });
+
+  $("fEntrar").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const c = $("c2").value;
+    const r = await FF.rpc("panel_listar", { p_clave: c }).catch(() => null);
+    if (!r || !r.ok) { $("eEntrar").textContent = "Clave incorrecta (tras 8 intentos se bloquea 15 minutos)."; return; }
+    clave = c; ls.set(c); $("vEntrar").classList.add("hide"); abrir(r);
+  });
+
+  $("salir").addEventListener("click", () => { ls.set(null); location.reload(); });
+
+  function abrir(r) {
+    $("vPanel").classList.remove("hide");
+    $("bm").href = bookmarklet();
+    pintar(r.items); programar();
+  }
+
+  async function cargar() {
+    try {
+      const r = await FF.rpc("panel_listar", { p_clave: clave });
+      if (!r.ok) { ls.set(null); location.reload(); return; }
+      $("vPanel").classList.remove("hide");
+      if ($("bm").getAttribute("href") === "#") $("bm").href = bookmarklet();
+      pintar(r.items);
+      $("estado").innerHTML = '<span id="live"></span> Actualizado ' + new Date().toLocaleTimeString();
+    } catch (e) { $("estado").textContent = "Sin conexión, reintentando…"; }
+    programar();
+  }
+  function programar() { clearTimeout(timer); timer = setTimeout(cargar, 6000); }
+
+  function pintar(items) {
+    const pend = items.filter((i) => i.estado === "pendiente");
+    const nuevos = pend.filter((i) => !vistos.has(i.id));
+    if (nuevos.length && !primera) beep();
+    primera = false;
+    pend.forEach((i) => vistos.add(i.id));
+    document.title = (pend.length ? `(${pend.length}) ` : "") + "Panel de recargas";
+    $("nPend").textContent = pend.length ? `(${pend.length})` : "";
+
+    // No borrar lo que estás marcando: solo agregar/quitar tarjetas
+    const cont = $("pend");
+    const ids = new Set(pend.map((i) => i.id));
+    [...cont.children].forEach((el) => { if (!ids.has(el.dataset.id) && !el.dataset.keep) el.remove(); });
+    if (!pend.length && !cont.children.length) cont.innerHTML = '<p class="mute" data-id="vacio">No hay IDs pendientes. Esta página avisa con un sonido cuando llegue uno.</p>';
+    if (pend.length) { const v = cont.querySelector('[data-id="vacio"]'); if (v) v.remove(); }
+    pend.slice().reverse().forEach((i) => { if (!cont.querySelector(`[data-id="${i.id}"]`)) cont.prepend(tarjeta(i)); });
+    cont.querySelectorAll("[data-t]").forEach((el) => { el.textContent = hace(el.dataset.t); });
+
+    const hechos = items.filter((i) => i.estado !== "pendiente");
+    $("hechos").innerHTML = hechos.length ? hechos.map((i) => {
+      const con = i.promo ? M.filter((m) => i.promo[m]).map((m) => total[m]) : [];
+      const res = i.estado === "no_existe" ? '<span class="pill r">No existe</span>' : con.length ? `<span class="pill y">Promo: ${con.join(", ")}</span>` : '<span class="pill">Sin promo</span>';
+      return `<div class="done"><div><b>${FF.esc(i.player_id)}</b> ${FF.esc(i.nickname || "")} ${res}</div><div class="row"><span class="mute">${hace(i.updated_at)}</span><button class="sec" data-rev="${FF.esc(i.id)}">Corregir</button></div></div>`;
+    }).join("") : '<p class="mute" style="margin:0">Todavía nada hoy.</p>';
+    window._items = items;
+  }
+
+  function tarjeta(i, previo) {
+    const d = document.createElement("div");
+    d.className = "card"; d.dataset.id = i.id;
+    d.innerHTML = `<div class="bar"><div><div class="id"></div><span class="mute" data-t="${FF.esc(i.created_at)}"></span></div>
+      <div class="row"><button class="sec" data-copy>Copiar ID</button><a class="btn sec" href="https://pagostore.garena.com/" target="_blank" rel="noopener">PagoStore</a></div></div>
+      <div class="mute" style="margin-top:10px">Marca los montos (de PagoStore) que tienen promo:</div>
+      <div class="chips">${M.map((m) => `<label class="chip"><input type="checkbox" value="${m}">${m}<div class="mute" style="font-size:12px">→ ${total[m]}</div></label>`).join("")}</div>
+      <div class="row"><input type="text" placeholder="Nick (opcional)" data-nick maxlength="40"><button data-ok>Enviar precio</button><button class="no" data-no>ID no existe</button></div>`;
+    d.querySelector(".id").textContent = i.player_id;
+    d.querySelector("[data-t]").textContent = hace(i.created_at);
+    if (previo) {
+      d.querySelector("[data-nick]").value = previo.nickname || "";
+      d.querySelectorAll(".chip input").forEach((c) => { c.checked = !!(previo.promo && previo.promo[c.value]); c.parentElement.classList.toggle("on", c.checked); });
+    }
+    d.addEventListener("change", (e) => { if (e.target.type === "checkbox") e.target.parentElement.classList.toggle("on", e.target.checked); });
+    d.querySelector("[data-copy]").addEventListener("click", async (e) => { try { await navigator.clipboard.writeText(i.player_id); e.target.textContent = "¡Copiado!"; } catch (x) { e.target.textContent = i.player_id; } });
+    const enviar = async (estado, btn) => {
+      btn.disabled = true;
+      const promo = {}; d.querySelectorAll(".chip input").forEach((c) => { promo[c.value] = c.checked; });
+      const r = await FF.rpc("panel_responder", { p_clave: clave, p_id: i.id, p_estado: estado, p_nickname: d.querySelector("[data-nick]").value.trim() || null, p_promo: estado === "listo" ? promo : null }).catch(() => null);
+      if (r && r.ok) { d.remove(); cargar(); } else { btn.disabled = false; btn.textContent = "Error, reintenta"; }
+    };
+    d.querySelector("[data-ok]").addEventListener("click", (e) => enviar("listo", e.target));
+    d.querySelector("[data-no]").addEventListener("click", (e) => enviar("no_existe", e.target));
+    return d;
+  }
+
+  $("hechos").addEventListener("click", (e) => {
+    const id = e.target.dataset && e.target.dataset.rev; if (!id) return;
+    const it = (window._items || []).find((x) => x.id === id); if (!it) return;
+    const t = tarjeta(it, it); t.dataset.keep = "1"; $("pend").prepend(t); t.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  // Marcador que corre dentro de pagostore.garena.com con tu sesión normal
+  function bookmarklet() {
+    const cfg = JSON.stringify({ u: FF.supabaseUrl + "/rest/v1/rpc/", k: FF.supabaseKey, c: clave, m: M });
+    const code = `(()=>{const C=${cfg};
+if(location.host!=="pagostore.garena.com"){alert("Abre pagostore.garena.com y toca el marcador ahí.");return}
+if(window.__ffv){window.__ffv.style.outline="3px solid #fff";return}
+const b=document.createElement("div");b.style.cssText="position:fixed;right:12px;bottom:12px;z-index:2147483647;background:#1a1035;color:#fff;font:600 14px system-ui;padding:12px 14px;border-radius:12px;border:2px solid #ffd21f;max-width:280px;box-shadow:0 6px 24px #0008";document.body.appendChild(b);window.__ffv=b;
+const L=t=>b.textContent="⚡ "+t;
+const R=(f,o)=>fetch(C.u+f,{method:"POST",headers:{apikey:C.k,"Content-Type":"application/json"},body:JSON.stringify(o)}).then(r=>r.json());
+const W=t=>new Promise(s=>setTimeout(s,t));let n=0;
+const V=async id=>{const l=await fetch("/api/auth/player_id_login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({app_id:100067,login_id:id})});if(!l.ok)throw Error("PagoStore no respondió ("+l.status+"). Recarga la página y toca el marcador.");const d=await l.json();if(d.error||!d.open_id)return{e:"no_existe"};
+const c=await fetch("/api/shop/apps/channels?app_id=100067&packed_role_id=0&region=DO&language=es").then(r=>r.json());const p={};C.m.forEach(m=>p[m]=false);
+(c.channels||[]).filter(x=>x.currency==="DOP").forEach(x=>(x.items||[]).forEach(i=>{if(i.app_point_amount in p&&((i.promo&&i.promo.discount_currency_amount>0)||(i.original_currency_amount&&i.currency_amount<i.original_currency_amount)))p[i.app_point_amount]=true}));
+return{e:"listo",n:d.nickname||null,p}};
+const Z=async()=>{try{const r=await R("panel_listar",{p_clave:C.c});if(!r.ok){L("Clave incorrecta: vuelve a arrastrar el marcador desde tu panel.");return}
+for(const it of r.items.filter(i=>i.estado==="pendiente")){L("Revisando "+it.player_id+"…");const v=await V(it.player_id);await R("panel_responder",{p_clave:C.c,p_id:it.id,p_estado:v.e,p_nickname:v.n||null,p_promo:v.p||null});n++;await W(1500)}
+L("Verificador activo · "+n+" revisados · "+new Date().toLocaleTimeString()+". Deja esta pestaña abierta.")}catch(e){L("Error: "+e.message+" Reintento en 15 s.")}setTimeout(Z,15000)};
+L("Iniciando…");Z()})()`;
+    return "javascript:" + encodeURIComponent(code);
+  }
+
+  iniciar();
+}
+</script>
+</body>
+</html>
