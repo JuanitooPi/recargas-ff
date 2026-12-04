@@ -190,7 +190,7 @@ button:disabled{opacity:.6;cursor:wait}
 
 <main class="wrap">
   <h1 class="cartel"><img src="img/logo.webp" width="820" height="820" alt="Danny Ventas" fetchpriority="high"></h1>
-  <p class="sub">Pon tu ID de Free Fire y mira tu precio, hasta <b>45% menos</b> que en la tienda del juego.</p>
+  <p class="sub">Pon tu ID de Free Fire y mira tu precio, hasta <b id="ahorro">45% menos</b> que en la tienda del juego.</p>
 
   <section class="panel" id="vPedir">
     <form id="f">
@@ -280,7 +280,17 @@ button:disabled{opacity:.6;cursor:wait}
   $("pPaypal").textContent = FF.paypal;
   document.title = FF.tienda + " · Recargas Free Fire";
 
-  let solId = null, timer = null, actual = null;
+  let solId = null, timer = null, actual = null, tarifa1 = true;
+
+  // Ahorro máximo frente a la tienda del juego, según las tarifas activas
+  function ahorro() {
+    const pct = Math.max(...FF.paquetes.map((p) => {
+      const precio = tarifa1 && p.promo != null ? p.promo : p.normal;
+      return precio == null || !p.antes ? 0 : 1 - precio / p.antes;
+    }));
+    $("ahorro").textContent = Math.floor(pct * 100) + "% menos";
+  }
+  const listoEstado = FF.rpc("estado_tienda").then((r) => { tarifa1 = !(r && r.tarifa1 === false); ahorro(); }).catch(() => {});
 
   async function pedir(e) {
     e.preventDefault();
@@ -288,6 +298,12 @@ button:disabled{opacity:.6;cursor:wait}
     $("eId").classList.add("hide");
     if (pid.length < 6) { $("eId").textContent = "Escribe tu ID completo, solo números."; $("eId").classList.remove("hide"); return; }
     $("bVer").disabled = true;
+    await listoEstado;
+    if (!tarifa1) {
+      $("bVer").disabled = false; guardar(null);
+      mostrar({ player_id: pid, nickname: "", promo: {}, pausa: true });
+      return;
+    }
     try {
       const r = await FF.rpc("crear_solicitud", { p_player_id: pid });
       if (!r.ok) throw new Error(r.error === "muchas_solicitudes" ? "Hay muchas consultas ahora. Intenta en unos minutos." : "Ese ID no es válido.");
@@ -324,11 +340,13 @@ button:disabled{opacity:.6;cursor:wait}
 
   function mostrar(r) {
     actual = r;
-    $("rNick").textContent = r.nickname || "Jugador";
+    $("rNick").textContent = r.nickname || (r.pausa ? "Tu pedido" : "Jugador");
     $("rId").textContent = r.player_id;
     const promo = r.promo || {};
     const n = FF.paquetes.filter((p) => p.base && promo[p.base]).length;
-    $("rRes").textContent = n
+    $("rRes").textContent = r.pausa
+      ? "Por ahora las ofertas de Tarifa 1 están pausadas, así que te mostramos la Tarifa 2. Toca los paquetes que quieras."
+      : n
       ? `Tu cuenta tiene ${n} oferta${n > 1 ? "s" : ""} de Tarifa 1. Toca los paquetes que quieras.`
       : "Tu cuenta ya usó las ofertas de Tarifa 1, así que te toca Tarifa 2. Toca los paquetes que quieras.";
     $("lista").innerHTML = FF.paquetes.map((p, i) => {
@@ -339,7 +357,7 @@ button:disabled{opacity:.6;cursor:wait}
       const tags = t1
         ? tag("t1", "Tarifa 1", p.promo) + tag(p.normal == null ? "na" : "t2 mute", "Tarifa 2", p.normal)
         : tag(sinOferta ? "na" : "x", "Tarifa 1", sinOferta ? null : p.promo) + tag(p.normal == null ? "na" : "t2", "Tarifa 2", p.normal);
-      const est = t1 ? "Con tu oferta" : sinOferta ? "Solo Tarifa 2" : dispo ? "Precio normal" : "No disponible para tu cuenta";
+      const est = t1 ? "Con tu oferta" : sinOferta ? "Solo Tarifa 2" : dispo ? "Precio normal" : r.pausa ? "No disponible por ahora" : "No disponible para tu cuenta";
       return `<label class="pk${dispo ? "" : " off"}" data-i="${i}">
         <input type="checkbox" ${dispo ? "" : "disabled"} aria-label="${FF.num(p.total)} diamantes, ${dispo ? FF.sol(precio) : "no disponible"}">
         <svg class="caja" aria-hidden="true"><use href="#caja"/></svg>
@@ -386,7 +404,7 @@ button:disabled{opacity:.6;cursor:wait}
   document.querySelectorAll("[data-otro]").forEach((b) => b.addEventListener("click", otro));
 
   const previo = leer();
-  if (previo) { solId = previo; esperar(""); }
+  if (previo) listoEstado.then(() => { if (tarifa1) { solId = previo; esperar(""); } else guardar(null); });
 }
 </script>
 </body>

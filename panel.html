@@ -57,6 +57,12 @@ ol{padding-left:20px}li{margin:6px 0}
   </section>
 
   <div class="hide" id="vPanel">
+    <div class="card" id="tarjT1">
+      <div class="bar">
+        <div><b style="font-size:18px">Tarifa 1 (ofertas)</b><div class="mute" id="t1Txt">Cargando…</div></div>
+        <button id="t1Btn" class="sec" disabled>…</button>
+      </div>
+    </div>
     <h2>Pendientes <span id="nPend" class="mute"></span></h2>
     <div id="pend"></div>
 
@@ -117,6 +123,23 @@ ol{padding-left:20px}li{margin:6px 0}
   });
 
   $("salir").addEventListener("click", () => { ls.set(null); location.reload(); });
+
+  async function pintarT1(activa) {
+    $("t1Txt").textContent = activa
+      ? "Activa: los clientes ven sus ofertas y la Tarifa 2."
+      : "Pausada: los clientes solo ven la Tarifa 2 y no se revisan IDs.";
+    $("t1Btn").textContent = activa ? "Pausar Tarifa 1" : "Activar Tarifa 1";
+    $("t1Btn").className = activa ? "no" : "";
+    $("t1Btn").dataset.activa = activa ? "1" : "";
+    $("t1Btn").disabled = false;
+    $("tarjT1").style.borderColor = activa ? "" : "var(--bad)";
+  }
+  FF.rpc("estado_tienda").then((r) => pintarT1(!(r && r.tarifa1 === false))).catch(() => { $("t1Txt").textContent = "Sin conexión"; });
+  $("t1Btn").addEventListener("click", async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    const r = await FF.rpc("panel_set_tarifa1", { p_clave: clave, p_activa: !b.dataset.activa }).catch(() => null);
+    if (r && r.ok) pintarT1(r.tarifa1); else { b.disabled = false; b.textContent = "Error, reintenta"; }
+  });
 
   function abrir(r) {
     $("vPanel").classList.remove("hide");
