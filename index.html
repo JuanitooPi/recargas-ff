@@ -79,7 +79,7 @@ button:disabled{opacity:.6;cursor:wait}
 @media (prefers-reduced-motion:reduce){.adorno{animation:none}}
 .grande{font:400 30px/1.05 "Lilita One",sans-serif;margin:0;color:#fff}
 
-.quien{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid #b14dff44}
+.quien{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid #b14dff44}
 .nick{font:400 28px/1 "Lilita One",sans-serif;color:#fff;overflow-wrap:anywhere}
 .idl{color:var(--suave);font-size:14px;margin-top:3px}
 .resumen{display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px;padding:10px 12px;border-radius:12px;border:1.5px dashed #ffcf3fa0;background:#ffcf3f0d;color:#fff;font-weight:600;font-size:15px}
@@ -224,7 +224,7 @@ button:disabled{opacity:.6;cursor:wait}
   <section class="panel hide" id="vListo">
     <div class="quien">
       <div><div class="nick" id="rNick"></div><div class="idl">ID: <span id="rId"></span></div></div>
-      <button class="borde" type="button" data-otro>Otro ID</button>
+      <div class="row" style="gap:8px"><button class="borde" type="button" id="bRev">Revisar de nuevo</button><button class="borde" type="button" data-otro>Otro ID</button></div>
     </div>
     <p class="resumen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#gOro)"/><path d="M12 6v8M12 17.5v.5" stroke="#3a1d00" stroke-width="2.6" stroke-linecap="round"/></svg><span id="rRes"></span></p>
     <div class="leyenda">
@@ -327,7 +327,7 @@ button:disabled{opacity:.6;cursor:wait}
     try {
       const r = await FF.rpc("ver_solicitud", { p_id: solId });
       if (!r.ok) { otro(); return; }
-      if (r.estado !== "pendiente" && Date.now() - new Date(r.updated_at) > 2 * 3600e3) { otro(); return; }
+      if (r.estado !== "pendiente" && Date.now() - new Date(r.updated_at) > 10 * 60e3) { otro(); return; }
       $("wId").textContent = "ID " + r.player_id;
       $("waApuro").href = wa(`Hola! Quiero recargar Free Fire. Mi ID es ${r.player_id}`);
       if (r.estado === "listo") { mostrar(r); return; }
@@ -402,6 +402,7 @@ button:disabled{opacity:.6;cursor:wait}
   $("lista").addEventListener("change", total);
   $("waPedir").addEventListener("click", (e) => { if (!elegidos().length) { e.preventDefault(); $("eSel").classList.remove("hide"); } });
   document.querySelectorAll("[data-otro]").forEach((b) => b.addEventListener("click", otro));
+  $("bRev").addEventListener("click", () => { if (!actual) return; $("pid").value = actual.player_id; $("f").requestSubmit(); });
 
   const previo = leer();
   if (previo) listoEstado.then(() => { if (tarifa1) { solId = previo; esperar(""); } else guardar(null); });
