@@ -57,6 +57,9 @@ ol{padding-left:20px}li{margin:6px 0}
   </section>
 
   <div class="hide" id="vPanel">
+    <div class="card" id="tarjVer">
+      <div class="bar"><div><b style="font-size:18px">Verificador</b> <span id="verEst" class="pill">…</span><div class="mute" id="verMsg"></div></div></div>
+    </div>
     <div class="card" id="tarjT1">
       <div class="bar">
         <div><b style="font-size:18px">Tarifa 1 (ofertas)</b><div class="mute" id="t1Txt">Cargando…</div></div>
@@ -68,13 +71,13 @@ ol{padding-left:20px}li{margin:6px 0}
 
     <h2>Verificador automático</h2>
     <div class="card">
-      <p style="margin-top:0">Revisa los IDs pendientes solo, usando tu propio navegador en PagoStore, y le manda el precio al cliente.</p>
+      <p style="margin-top:0"><b>Opción A, la recomendada: arranca sola.</b> Ideal para tu máquina de Azure o una PC que se queda prendida.</p>
       <ol>
-        <li>Arrastra este botón a tu barra de marcadores: <a class="bm" id="bm" href="#">⚡ Verificar FF</a></li>
-        <li>Abre <a href="https://pagostore.garena.com/" target="_blank" rel="noopener" style="color:var(--acc)">pagostore.garena.com</a> en otra pestaña.</li>
-        <li>Toca el marcador <b>⚡ Verificar FF</b>. Mientras esa pestaña siga abierta, revisa los pendientes cada 15 segundos.</li>
+        <li>En Chrome, instala la extensión <a href="https://chromewebstore.google.com/search/Tampermonkey" target="_blank" rel="noopener" style="color:var(--acc)">Tampermonkey</a>.</li>
+        <li>Abre <a href="verificador.user.js" target="_blank" rel="noopener" style="color:var(--acc)">este enlace del verificador</a> y toca <b>Instalar</b>.</li>
+        <li>Abre <a href="https://pagostore.garena.com/" target="_blank" rel="noopener" style="color:var(--acc)">pagostore.garena.com</a>. La primera vez te pide la clave de este panel. Desde ahí arranca solo cada vez que abras PagoStore.</li>
       </ol>
-      <p class="mute">El marcador lleva tu clave adentro: no lo compartas. Si cambias la clave, vuelve a arrastrarlo. Si algo falla, también puedes marcar los montos a mano aquí arriba.</p>
+      <p style="margin-bottom:0"><b>Opción B: el marcador.</b> Arrastra <a class="bm" id="bm" href="#">⚡ Verificar FF</a> a tu barra de marcadores, abre PagoStore y tócalo. Lleva tu clave adentro: no lo compartas.</p>
     </div>
 
     <h2>Últimas 24 horas</h2>
@@ -144,10 +147,21 @@ ol{padding-left:20px}li{margin:6px 0}
   function abrir(r) {
     $("vPanel").classList.remove("hide");
     $("bm").href = bookmarklet();
-    pintar(r.items); programar();
+    pintar(r.items); programar(); estadoVer();
+  }
+
+  async function estadoVer() {
+    const r = await FF.rpc("panel_estado", { p_clave: clave }).catch(() => null);
+    if (!r || !r.ok) return;
+    const vivo = r.latido && Date.now() - new Date(r.latido) < 180000;
+    $("verEst").textContent = vivo ? "Encendido" : "Apagado";
+    $("verEst").className = "pill " + (vivo ? "y" : "r");
+    $("verMsg").textContent = r.latido ? `Última señal ${hace(r.latido)}${r.msg ? " · " + r.msg : ""}` : "Todavía no se ha conectado nunca.";
+    $("tarjVer").style.borderColor = vivo ? "" : "var(--bad)";
   }
 
   async function cargar() {
+    estadoVer();
     try {
       const r = await FF.rpc("panel_listar", { p_clave: clave });
       if (!r.ok) { ls.set(null); location.reload(); return; }
